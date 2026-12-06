@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+/*
+ * The sign over the door, for the logo only: Libre Caslon Text in bold capitals, the closest free
+ * face to the gilded letters on their board. Declared here rather than through Fontsource's CSS so
+ * it can block for a moment instead of swapping in Times, which would make the logo jump.
+ */
+@font-face {
+  font-family: "Libre Caslon Text";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2019;
+}
+
+/*
+ * The design system. The bar's sign is the brand: a red board with gold capitals, spotlit at night,
+ * and inside, a dark wood bar full of Bills blue (the photos carry the blue). So: a warm night black
+ * for the header, the first screen, parties and the footer (after The Smith's black bands), the
+ * red of the board for the Bills, white for everything else, and the gold of the letters as the one
+ * accent: the main buttons, "Tonight" and "Next game", the open status. Archivo, one variable font,
+ * does all the type: condensed and heavy for headlines like a scoreboard, semi-condensed spaced
+ * capitals for the nav, buttons and labels (after Carnegie Diner), normal width for reading.
+ * Square corners, hairlines and spacing instead of cards.
+ */
+@theme {
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sign: "Libre Caslon Text", "Baskerville", "Times New Roman", serif;
+
+  /* Text on white: the wood at night. */
+  --color-ink: #1b1512;
+  --color-line: rgb(27 21 18 / 0.14);
+
+  /* The room after dark. */
+  --color-night-950: #0d0a09;
+  --color-night-900: #15110f;
+  --color-night-800: #221b18;
+  --color-night-700: #3a2f2a;
+
+  /* The sign board. */
+  --color-sign-800: #6c151b;
+  --color-sign-700: #861c23;
+  --color-sign-600: #a3242c;
+  --color-sign-100: #f3dcdd;
+
+  /* The gold letters: the accent. */
+  --color-gold: #e3b35e;
+  --color-gold-600: #cf9d45;
+  --color-gold-300: #f1d293;
+
+  --radius-sm: 2px;
+}
+
+/*
+ * Spaced capitals, after Carnegie Diner's nav: the nav, buttons, labels and table heads. A utility
+ * (not a component class) so text-size utilities next to it win, and `@apply` can use it.
+ */
+@utility caps {
+  font-size: 0.84rem;
+  font-weight: 650;
+  font-stretch: 87.5%;
+  letter-spacing: 0.085em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.75rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-[1.0625rem] leading-[1.6] text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-gold-300 text-ink;
+  }
+
+  /* Dark and red bands set --focus-ring to gold. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-sign-700));
+    outline-offset: 3px;
+  }
+
+  /* Photos show a tint of the band they sit on while they load. */
+  img {
+    background-color: var(--img-bg, #ece7e4);
+  }
+
+  time,
+  table,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Headlines: condensed and heavy, in sentence case, like the scoreboard over the bar. */
+  .h1,
+  .h2,
+  .h3 {
+    font-stretch: 75%;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  .h1 {
+    font-size: clamp(2.7rem, 5.4vw, 4.6rem);
+    line-height: 0.98;
+  }
+
+  .h2 {
+    font-size: clamp(2.25rem, 4vw, 3.4rem);
+    line-height: 1;
+  }
+
+  .h3 {
+    font-size: clamp(1.45rem, 2vw, 1.75rem);
+    font-weight: 750;
+    line-height: 1.1;
+  }
+
+  .lede {
+    font-size: clamp(1.13rem, 1.35vw, 1.25rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* Buttons: square (2px), spaced capitals, an icon only where it says something. */
+  .btn {
+    @apply caps inline-flex h-12 cursor-pointer items-center justify-center gap-2.5 rounded-sm border px-6 text-[0.95rem] leading-none whitespace-nowrap transition-colors duration-150;
+  }
+
+  .btn-sm {
+    @apply h-10 px-4 text-[0.86rem];
+  }
+
+  /* The main call to action, in gold. */
+  .btn-gold {
+    @apply border-gold bg-gold text-night-950 hover:border-gold-600 hover:bg-gold-600;
+  }
+
+  .btn-red {
+    @apply border-sign-700 bg-sign-700 text-white hover:border-sign-800 hover:bg-sign-800;
+  }
+
+  .btn-outline {
+    @apply border-ink/35 text-ink hover:border-ink hover:bg-ink hover:text-white;
+  }
+
+  /* For the dark and red bands. */
+  .btn-outline-light {
+    @apply border-white/55 text-white hover:border-white hover:bg-white hover:text-night-900;
+  }
+
+  .link {
+    @apply font-semibold text-sign-700 underline decoration-sign-700/35 decoration-[1.5px] underline-offset-[5px] transition-colors hover:decoration-sign-700;
+  }
+
+  .link-light {
+    @apply font-semibold text-white underline decoration-white/40 decoration-[1.5px] underline-offset-[5px] transition-colors hover:decoration-gold;
+  }
+
+  .nav-link {
+    @apply caps text-[0.9rem] text-white/80 transition-colors hover:text-gold-300;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:px-5 focus:py-3 focus:font-bold focus:text-ink;
+  }
+
+  /*
+   * The logo is the sign: GLENPATRICK'S in gilded serif capitals on the red board. Until we have
+   * their artwork it's set in Libre Caslon Text. Sized by font-size; the board grows with it.
+   */
+  .sign {
+    display: inline-block;
+    flex: none;
+    padding: 0.42em 0.62em 0.34em;
+    background: var(--color-sign-700);
+    color: var(--color-gold);
+    font-family: var(--font-sign);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px rgb(241 210 147 / 0.28);
+  }
+
+  /* A small gold tag: "Tonight", "Next game", "On now". Square, like the buttons. */
+  .tag {
+    @apply caps inline-block rounded-sm bg-gold px-1.5 pt-[0.2rem] pb-[0.12rem] text-[0.72rem] leading-none text-night-950;
+  }
+
+  /* The Bills games, on the red band. */
+  .games {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .games th,
+  .games td {
+    padding: 0.85rem 0.75rem 0.85rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .games td:last-child,
+  .games th:last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+
+  .games thead th {
+    @apply caps pt-0 text-[0.76rem] text-white/70;
+  }
+
+  /* The next game, marked by src/ui/bills.ts. */
+  .games tr[data-next] td {
+    color: #fff;
+    font-weight: 650;
+  }
+
+  /*
+   * Label and detail rows, divided by hairlines: the label on top on phones, on the left from the
+   * sm breakpoint up.
+   */
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: 1.25rem;
+  }
+
+  .facts > dt {
+    @apply caps pt-[1.05rem] text-[0.8rem] text-ink/70;
+  }
+
+  .facts > dd {
+    padding: 0.3rem 0 0.85rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @media (width >= 40rem) {
+    .facts {
+      grid-template-columns: 8.5rem 1fr;
+    }
+
+    .facts > dt,
+    .facts > dd {
+      padding-block: 0.85rem;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .facts > dt {
+      padding-top: 1.05rem;
+    }
+  }
+
+  /* The map shows "Loading map…" behind it until the frame paints over it. */
+  .map-frame {
+    position: relative;
+    background: #ece7e4;
+  }
+
+  /* Swaps in when its text changes (the next game, the open status), so the change is noticed. */
+  .live-swap[data-swapped] {
+    animation: live-swap 260ms ease-out;
+  }
+
+  @keyframes live-swap {
+    from {
+      opacity: 0;
+      translate: 0 0.25rem;
+    }
+  }
+}
+
+/*
+ * Outside any layer on purpose, so these win over utility classes like `flex` or `hidden` on the
+ * same element.
+ */
+html:not(.js) .js-only,
+html.js .no-js-only {
+  display: none;
+}
